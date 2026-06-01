@@ -9,9 +9,11 @@ public class StudentService {
 
     public void addStudent(Student student) {
 
-        if(student.getName().trim().isEmpty()) {
+        if (student.getName().trim().isEmpty())
             throw new IllegalArgumentException("Name cannot be empty");
-        }
+
+        if (student.getMarks() < 0 || student.getMarks() > 100)
+            throw new IllegalArgumentException("Marks must be 0-100");
 
         students.add(student);
     }
@@ -21,25 +23,19 @@ public class StudentService {
     }
 
     public Student searchStudent(int id) {
-
-        for(Student s : students) {
-            if(s.getId() == id) {
+        for (Student s : students) {
+            if (s.getId() == id)
                 return s;
-            }
         }
-
         return null;
     }
 
     public boolean deleteStudent(int id) {
-
-        Student student = searchStudent(id);
-
-        if(student != null) {
-            students.remove(student);
+        Student s = searchStudent(id);
+        if (s != null) {
+            students.remove(s);
             return true;
         }
-
         return false;
     }
 }
