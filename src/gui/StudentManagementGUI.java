@@ -28,50 +28,56 @@ public class StudentManagementGUI extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        // PANEL SETUP
-        JPanel panel = new JPanel(new GridLayout(5, 2, 10, 10));
+        // ================= INPUT PANEL =================
+        JPanel inputPanel = new JPanel(new GridLayout(4, 2, 10, 10));
 
         txtId = new JTextField();
         txtName = new JTextField();
         txtDepartment = new JTextField();
         txtMarks = new JTextField();
 
-        panel.add(new JLabel("ID:"));
-        panel.add(txtId);
+        inputPanel.add(new JLabel("ID:"));
+        inputPanel.add(txtId);
 
-        panel.add(new JLabel("Name:"));
-        panel.add(txtName);
+        inputPanel.add(new JLabel("Name:"));
+        inputPanel.add(txtName);
 
-        panel.add(new JLabel("Department:"));
-        panel.add(txtDepartment);
+        inputPanel.add(new JLabel("Department:"));
+        inputPanel.add(txtDepartment);
 
-        panel.add(new JLabel("Marks:"));
-        panel.add(txtMarks);
+        inputPanel.add(new JLabel("Marks:"));
+        inputPanel.add(txtMarks);
 
+        // ================= BUTTON PANEL =================
         JButton btnAdd = new JButton("Add");
         JButton btnSearch = new JButton("Search");
         JButton btnDelete = new JButton("Delete");
         JButton btnView = new JButton("View All");
 
-        panel.add(btnAdd);
-        panel.add(btnSearch);
-        panel.add(btnDelete);
-        panel.add(btnView);
+        JPanel buttonPanel = new JPanel(new FlowLayout());
 
+        buttonPanel.add(btnAdd);
+        buttonPanel.add(btnSearch);
+        buttonPanel.add(btnDelete);
+        buttonPanel.add(btnView);
+
+        // ================= OUTPUT AREA =================
         displayArea = new JTextArea();
         displayArea.setEditable(false);
 
-        add(panel, BorderLayout.NORTH);
-        add(new JScrollPane(displayArea), BorderLayout.CENTER);
+        // ================= ADD TO FRAME =================
+        add(inputPanel, BorderLayout.NORTH);
+        add(buttonPanel, BorderLayout.CENTER);
+        add(new JScrollPane(displayArea), BorderLayout.SOUTH);
 
-        // EVENT HANDLING
+        // ================= EVENT HANDLING =================
         btnAdd.addActionListener(this::addStudent);
         btnSearch.addActionListener(this::searchStudent);
         btnDelete.addActionListener(this::deleteStudent);
         btnView.addActionListener(this::viewStudents);
     }
 
-    // ADD STUDENT
+    // ================= ADD STUDENT =================
     private void addStudent(ActionEvent e) {
 
         try {
@@ -107,7 +113,7 @@ public class StudentManagementGUI extends JFrame {
         }
     }
 
-    // SEARCH STUDENT
+    // ================= SEARCH STUDENT =================
     private void searchStudent(ActionEvent e) {
 
         try {
@@ -127,7 +133,7 @@ public class StudentManagementGUI extends JFrame {
         }
     }
 
-    // DELETE STUDENT
+    // ================= DELETE STUDENT =================
     private void deleteStudent(ActionEvent e) {
 
         try {
@@ -149,7 +155,7 @@ public class StudentManagementGUI extends JFrame {
         }
     }
 
-    // VIEW ALL STUDENTS
+    // ================= VIEW ALL STUDENTS =================
     private void viewStudents(ActionEvent e) {
 
         StringBuilder sb = new StringBuilder();
@@ -161,8 +167,12 @@ public class StudentManagementGUI extends JFrame {
         displayArea.setText(sb.toString());
     }
 
-    // INPUT VALIDATION (FRONT-END LEVEL)
+    // ================= VALIDATION =================
     private void validateInputFields() throws InvalidStudentException {
+
+        if (txtId.getText().trim().isEmpty()) {
+            throw new InvalidStudentException("ID cannot be empty");
+        }
 
         if (txtName.getText().trim().isEmpty()) {
             throw new InvalidStudentException("Name cannot be empty");
@@ -175,13 +185,9 @@ public class StudentManagementGUI extends JFrame {
         if (txtMarks.getText().trim().isEmpty()) {
             throw new InvalidStudentException("Marks cannot be empty");
         }
-
-        if (txtId.getText().trim().isEmpty()) {
-            throw new InvalidStudentException("ID cannot be empty");
-        }
     }
 
-    // CLEAR FIELDS
+    // ================= CLEAR FIELDS =================
     private void clearFields() {
         txtId.setText("");
         txtName.setText("");
