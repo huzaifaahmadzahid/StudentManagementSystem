@@ -2,6 +2,7 @@ package gui;
 
 import model.Student;
 import service.StudentService;
+import exception.InvalidStudentException;
 
 import javax.swing.*;
 import java.awt.*;
@@ -9,13 +10,13 @@ import java.awt.event.ActionEvent;
 
 public class StudentManagementGUI extends JFrame {
 
-    // ====== TEXT FIELDS (FIXED) ======
     private JTextField txtId;
     private JTextField txtName;
     private JTextField txtDepartment;
     private JTextField txtMarks;
 
     private JTextArea displayArea;
+
     private StudentService service;
 
     public StudentManagementGUI() {
@@ -27,15 +28,14 @@ public class StudentManagementGUI extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
+        // PANEL SETUP
         JPanel panel = new JPanel(new GridLayout(5, 2, 10, 10));
 
-        // ====== INITIALIZE FIELDS ======
         txtId = new JTextField();
         txtName = new JTextField();
         txtDepartment = new JTextField();
         txtMarks = new JTextField();
 
-        // ====== GUI COMPONENTS ======
         panel.add(new JLabel("ID:"));
         panel.add(txtId);
 
@@ -64,79 +64,92 @@ public class StudentManagementGUI extends JFrame {
         add(panel, BorderLayout.NORTH);
         add(new JScrollPane(displayArea), BorderLayout.CENTER);
 
-        // ====== EVENT HANDLING ======
+        // EVENT HANDLING
         btnAdd.addActionListener(this::addStudent);
         btnSearch.addActionListener(this::searchStudent);
         btnDelete.addActionListener(this::deleteStudent);
         btnView.addActionListener(this::viewStudents);
     }
 
-    // ====== ADD STUDENT ======
+    // ADD STUDENT
     private void addStudent(ActionEvent e) {
 
         try {
-            int id = Integer.parseInt(txtId.getText());
-            String name = txtName.getText();
-            String dept = txtDepartment.getText();
-            int marks = Integer.parseInt(txtMarks.getText());
+            validateInputFields();
+
+            int id = Integer.parseInt(txtId.getText().trim());
+            String name = txtName.getText().trim();
+            String dept = txtDepartment.getText().trim();
+            int marks = Integer.parseInt(txtMarks.getText().trim());
 
             Student student = new Student(id, name, dept, marks);
 
             service.addStudent(student);
 
             JOptionPane.showMessageDialog(this,
-                    "Student Added Successfully\n" +
-                            "Percentage: " + student.getPercentage() +
-                            "\nStatus: " + student.getStatus());
+                    "Student Added Successfully!\n" +
+                            "Percentage: " + student.getPercentage() + "\n" +
+                            "Status: " + student.getStatus());
 
             clearFields();
 
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this,
-                    "Please enter valid numeric values");
+                    "ID and Marks must be numeric values!");
+
+        } catch (InvalidStudentException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Validation Error: " + ex.getMessage());
+
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this,
-                    ex.getMessage());
+                    "Unexpected Error: " + ex.getMessage());
         }
     }
 
-    // ====== SEARCH STUDENT ======
+    // SEARCH STUDENT
     private void searchStudent(ActionEvent e) {
 
         try {
-            int id = Integer.parseInt(txtId.getText());
+            int id = Integer.parseInt(txtId.getText().trim());
 
             Student student = service.searchStudent(id);
 
-            if (student != null)
+            if (student != null) {
                 displayArea.setText(student.toString());
-            else
+            } else {
                 displayArea.setText("Student Not Found");
+            }
 
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter valid numeric ID!");
         }
     }
 
-    // ====== DELETE STUDENT ======
+    // DELETE STUDENT
     private void deleteStudent(ActionEvent e) {
 
         try {
-            int id = Integer.parseInt(txtId.getText());
+            int id = Integer.parseInt(txtId.getText().trim());
 
             boolean deleted = service.deleteStudent(id);
 
-            if (deleted)
-                JOptionPane.showMessageDialog(this, "Student Deleted");
-            else
-                JOptionPane.showMessageDialog(this, "Student Not Found");
+            if (deleted) {
+                JOptionPane.showMessageDialog(this,
+                        "Student Deleted Successfully");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Student Not Found");
+            }
 
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter valid numeric ID!");
         }
     }
 
-    // ====== VIEW ALL STUDENTS ======
+    // VIEW ALL STUDENTS
     private void viewStudents(ActionEvent e) {
 
         StringBuilder sb = new StringBuilder();
@@ -148,7 +161,27 @@ public class StudentManagementGUI extends JFrame {
         displayArea.setText(sb.toString());
     }
 
-    // ====== CLEAR FIELDS ======
+    // INPUT VALIDATION (FRONT-END LEVEL)
+    private void validateInputFields() throws InvalidStudentException {
+
+        if (txtName.getText().trim().isEmpty()) {
+            throw new InvalidStudentException("Name cannot be empty");
+        }
+
+        if (txtDepartment.getText().trim().isEmpty()) {
+            throw new InvalidStudentException("Department cannot be empty");
+        }
+
+        if (txtMarks.getText().trim().isEmpty()) {
+            throw new InvalidStudentException("Marks cannot be empty");
+        }
+
+        if (txtId.getText().trim().isEmpty()) {
+            throw new InvalidStudentException("ID cannot be empty");
+        }
+    }
+
+    // CLEAR FIELDS
     private void clearFields() {
         txtId.setText("");
         txtName.setText("");

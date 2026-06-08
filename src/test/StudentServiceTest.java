@@ -12,7 +12,7 @@
 //        StudentService service = new StudentService();
 //
 //        service.addStudent(
-//                new Student(1, "Ali", "CS"));
+//                new Student(1, "Ali", "CS", 85));
 //
 //        assertEquals(1,
 //                service.getAllStudents().size());
